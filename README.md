@@ -9,7 +9,9 @@ This repository provides a velocity-level RCM controller for the Franka Panda un
 ## Background Introduction
 
 an example:
+
 <img width="512" height="288" alt="pivotik_6Dlissajous" src="https://github.com/user-attachments/assets/182720a9-2d2a-41b5-9446-782c3f5d4f69" />
+
 
 将 **Franka Emika Panda** 机械臂与达芬奇（da Vinci）PSM 手术器械结合，是医疗机器人科研领域一种经典且高效的开源模块化微创手术（MIS）平台搭建方案。
 
