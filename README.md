@@ -44,6 +44,39 @@ an example:
 | Middleware | ROS 2 Humble |
 | RCM Controller | Custom C++ `ros2_controller` (velocity-level, analytical solver) |
 | Simulation | MuJoCo (via `multipanda_ros2`) |
+| Visualization | RViz2 |
+
+# rcm_panda_servo
+
+A lightweight ROS 2 node that enforces **Remote Center of Motion (RCM)** for a Franka Panda surgical-style instrument, using MoveIt Servo.
+
+## Overview
+
+This node:
+
+- Loads robot kinematics from `/robot_description` (URDF via `kdl_parser` + KDL)
+- Listens to `/joint_states` and `TwistStamped` delta commands from servo teleop
+- Computes end-effector Jacobian and forward kinematics
+- Solves differential IK: primary task = follow Cartesian twist, RCM correction in the null-space
+- Publishes `JointJog` velocity commands to MoveIt Servo
+- Visualizes the trocar pivot, instrument shaft and tip using RViz markers
+
+## Key Parameters
+
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `trocar_x` | 0.3 | RCM pivot (trocar) base-frame X |
+| `trocar_y` | 0.0 | RCM pivot Y |
+| `trocar_z` | 0.5 | RCM pivot Z |
+| `max_joint_vel` | 1.0 | Joint velocity limit (rad/s) |
+
+## Dependencies
+
+- ROS 2 (Humble / Iron / Jazzy)
+- `moveit_servo`
+- `kdl_parser`, `orocos_kdl`
+- `Eigen3`
+- `rclcpp`, standard geometry / sensor / visualization msgs
 
 ## Run
 
@@ -63,5 +96,5 @@ ros2 launch panda_sim_bringup panda_rcm.launch.py
 >-选 KDL：你只需要在 ROS 中快速跑通基础的正逆运动学、坐标变换，或者维护依赖 MoveIt 默认配置的老项目。它的生态兼容性最好，接入成本最低。
 >-选 Pinocchio：你从事腿足机器人控制、机械臂优化控制（MPC/WBC）、轨迹优化，或对控制环路频率有苛刻要求（如 1 kHz 以上）。在 ROS 2 中想尝鲜，可以直接用 Pinocchio 的 kinematics_interface 插件替换 KDL 后端来体验性能差异。
 
-| Visualization | RViz2 |
+
 
