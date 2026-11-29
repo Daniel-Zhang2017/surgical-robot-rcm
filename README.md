@@ -44,5 +44,24 @@ an example:
 | Middleware | ROS 2 Humble |
 | RCM Controller | Custom C++ `ros2_controller` (velocity-level, analytical solver) |
 | Simulation | MuJoCo (via `multipanda_ros2`) |
+
+## Run
+
+```
+colcon build --packages-select panda_rcm_control --cmake-clean-cache
+source install/setup.bash
+ros2 launch panda_sim_bringup panda_rcm.launch.py
+```
+
+#### notes for project
+
+> 1. **KDL（Kinematics and Dynamics Library） VS Pinocchio**
+>- KDL（Kinematics and Dynamics Library）:KDL 由 Orocos 项目开发，定位是为实时系统提供可用的运动学与动力学代码。它提供了刚体运动学计算、运动链表示，以及正/逆运动学求解器。KDL 的核心优势在于与 ROS 的深度绑定：kdl_parser 可以直接从 URDF 构建 KDL 运动树，MoveIt 等核心组件长期将其作为默认运动学后端。在功能上，KDL 覆盖了几何图元（点、帧、旋量）、运动链的正逆解、基础牛顿-欧拉动力学，并强调实时安全性（不涉及动态内存分配、时间确定性）。不过，KDL 的动力学能力相对基础，逆运动学在关节限位附近也容易出现求解失败的问题（这也是 TRAC-IK 等替代方案出现的原因）。
+
+>- Pinocchio 由 Inria 团队主导开发，核心是基于 Roy Featherstone 算法实现的高性能刚体动力学计算，并提供主要动力学算法的解析导数（如 RNEA、ABA 的导数）。它的设计目标是服务于优化控制（MPC、WBC、轨迹优化）等对计算速度和导数信息有刚性需求的场景。Pinocchio 采用 C++ 模板库设计，利用 Eigen 做线性代数，支持 CppAD、CasADi 等自动微分框架，并具备多线程友好、header-only（核心部分）等特性。其下游生态包括 Crocoddyl（DDP 求解器）、TSID（任务空间逆动力学）、HPP（人形机器人规划）等优化控制框架。ROS 用户可以通过 ros-$ROS_DISTRO-pinocchio 安装，并在 package.xml 中声明依赖。
+
+>-选 KDL：你只需要在 ROS 中快速跑通基础的正逆运动学、坐标变换，或者维护依赖 MoveIt 默认配置的老项目。它的生态兼容性最好，接入成本最低。
+>-选 Pinocchio：你从事腿足机器人控制、机械臂优化控制（MPC/WBC）、轨迹优化，或对控制环路频率有苛刻要求（如 1 kHz 以上）。在 ROS 2 中想尝鲜，可以直接用 Pinocchio 的 kinematics_interface 插件替换 KDL 后端来体验性能差异。
+
 | Visualization | RViz2 |
 
